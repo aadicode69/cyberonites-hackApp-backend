@@ -356,7 +356,7 @@ When implementing any feature:
 ---
 
 ## 🚀 CURRENT STARTING POINT
-We will begin from **PHASE 1 — Team Formation**, unless stated otherwise.
+We will begin from **PHASE 7 Now**
 
 ---
 
