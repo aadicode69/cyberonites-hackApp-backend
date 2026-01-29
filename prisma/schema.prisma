@@ -7,6 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
 enum Role {
   SUPER_ADMIN
   ADMIN
@@ -20,6 +26,7 @@ model User {
   id           String  @id @default(uuid())
   name         String
   email        String  @unique
+  gender       Gender
   passwordHash String
   role         Role
   isActive     Boolean @default(true)
@@ -37,8 +44,11 @@ model User {
   judgeAssignments JudgeAssignment[]
   scoresGiven      Score[]
   announcements    Announcement[]    @relation("AnnouncementCreator")
-  auditLogs        AuditLog[]        @relation("AuditActor")
+  auditLogs        AuditLog[]         @relation("AuditActor")
+
+  submissionDownloads SubmissionDownloadLog[]
 }
+
 
 model RefreshToken {
   id        String    @id @default(uuid())
@@ -55,6 +65,7 @@ model RefreshToken {
 
 enum TeamStatus {
   ACTIVE
+  LOCKED
   DISQUALIFIED
 }
 
@@ -79,25 +90,28 @@ model TeamMember {
   id       String   @id @default(uuid())
   teamId   String
   userId   String   @unique
+
+  name     String
+  email    String
+  gender   Gender
+
   joinedAt DateTime @default(now())
 
   team Team @relation(fields: [teamId], references: [id])
   user User @relation(fields: [userId], references: [id])
 }
 
-
 model Submission {
   id          String   @id @default(uuid())
   teamId      String   @unique
-  repoUrl     String
-  liveUrl     String?
-  pptUrl      String?
+  pptUrl      String
   submittedAt DateTime @default(now())
-  updatedAt   DateTime @updatedAt
 
-  team        Team              @relation(fields: [teamId], references: [id])
+  team        Team                     @relation(fields: [teamId], references: [id])
   assignments JudgeAssignment[]
   scores      Score[]
+
+  downloadLogs SubmissionDownloadLog[]
 }
 
 model JudgeAssignment {
@@ -115,6 +129,7 @@ model Score {
   id           String   @id @default(uuid())
   submissionId String
   judgeId      String
+  round        String
   score        Int
   feedback     String?
   createdAt    DateTime @default(now())
@@ -147,4 +162,40 @@ model AuditLog {
   actor User @relation("AuditActor", fields: [actorId], references: [id])
 
   @@index([actorId])
+}
+
+model TeamProblemSelection {
+  id        String   @id @default(uuid())
+  teamId    String
+  round     String
+  problemId String
+  selectedAt DateTime @default(now())
+
+  @@unique([teamId, round])
+}
+
+model PreScreeningResult {
+  id        String @id @default(uuid())
+  teamId    String
+  round     String
+  status    String
+  reason    String?
+  decidedAt DateTime @default(now())
+}
+model Timeline {
+  id           String   @id @default(uuid())
+  currentPhase String?
+  updatedAt    DateTime @updatedAt
+}
+
+model SubmissionDownloadLog {
+  id            String   @id @default(uuid())
+  submissionId  String
+  userId        String
+  downloadedAt  DateTime @default(now())
+
+  submission Submission @relation(fields: [submissionId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@index([submissionId, userId])
 }

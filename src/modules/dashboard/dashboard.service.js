@@ -1,31 +1,44 @@
 const prisma = require("../../config/prisma");
 const ROLES = require("../../constants/roles");
+const { getTimeline } = require("../timeline/timeline.service");
 
 const getDashboardService = async (user) => {
+  const currentPhase = await getTimeline();
+
   const dashboard = {
     user: {
       id: user.id,
       name: user.name,
-      role: user.role
+      role: user.role,
     },
     team: null,
-    timeline: getHackathonTimeline(),
+    timeline: {
+      currentPhase,
+    },
     actions: getAllowedActions(user.role),
     notices: [],
-    submission: { status: "NOT_STARTED" }
+    submission: { status: "NOT_STARTED" },
   };
 
-  const teamMember = await prisma.teamMember.findUnique({
+  if (!user || !user.id) {
+    return {
+      ok: false,
+      message: "Invalid user session",
+      data: null,
+    };
+  }
+
+  const teamMember = await prisma.teamMember.findFirst({
     where: { userId: user.id },
     include: {
       team: {
         include: {
           members: {
-            include: { user: true }
-          }
-        }
-      }
-    }
+            include: { user: true },
+          },
+        },
+      },
+    },
   });
 
   if (teamMember) {
@@ -34,20 +47,30 @@ const getDashboardService = async (user) => {
     dashboard.team = {
       id: team.id,
       name: team.name,
-      code: team.status === "ACTIVE" ? team.code : null,
+      code: team.code,
       status: team.status,
       maxMembers: team.maxMembers,
-      members: team.members.map(m => ({
-        id: m.user.id,
-        name: m.user.name,
-        role: m.user.role
-      }))
+      members: team.members.map((m) => ({
+        userId: m.userId,
+        name: m.name,
+        email: m.email,
+        gender: m.gender,
+        role: m.userId === team.leaderId ? "TEAM_LEADER" : "PARTICIPANT",
+      })),
     };
 
-    if (team.status !== "ACTIVE") {
+    if (team.status === "LOCKED") {
       dashboard.notices.push({
-        type: "WARNING",
-        message: "Your team is locked or disqualified. No changes are allowed."
+        type: "INFO",
+        message:
+          "Your team is locked. You can now select problem statements and submit.",
+      });
+    }
+
+    if (team.status === "DISQUALIFIED") {
+      dashboard.notices.push({
+        type: "ERROR",
+        message: "Your team has been disqualified. No actions are allowed.",
       });
     }
   }
@@ -55,7 +78,7 @@ const getDashboardService = async (user) => {
   return {
     ok: true,
     message: "Dashboard data fetched successfully",
-    data: dashboard
+    data: dashboard,
   };
 };
 
@@ -71,8 +94,8 @@ const getHackathonTimeline = () => {
       { phase: "DEVELOPMENT", status: "LOCKED" },
       { phase: "FINAL_SUBMISSION", status: "LOCKED" },
       { phase: "JUDGING", status: "LOCKED" },
-      { phase: "RESULTS", status: "LOCKED" }
-    ]
+      { phase: "RESULTS", status: "LOCKED" },
+    ],
   };
 };
 
@@ -86,7 +109,7 @@ const getAllowedActions = (role) => {
     canForceRemoveMember: role === ROLES.SUPER_ADMIN,
     canForceLockTeam: role === ROLES.SUPER_ADMIN,
     canChangeLeader: role === ROLES.SUPER_ADMIN,
-    canDeleteTeam: role === ROLES.SUPER_ADMIN
+    canDeleteTeam: role === ROLES.SUPER_ADMIN,
   };
 };
 

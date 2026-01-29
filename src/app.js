@@ -14,7 +14,6 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// FUNCTION-BASED ROUTES (NO /api, NO MOUNT)
 routes(app);
 
 // HEALTH CHECK

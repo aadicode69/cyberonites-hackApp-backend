@@ -3,7 +3,7 @@ const prisma = require('../src/config/prisma')
 const { Role } = require('@prisma/client')
 
 async function seed() {
-  const email = 'superadmin@hackathon.com'
+  const email = 'aadityagoyalofficial@gmail.com'
 
   const exists = await prisma.user.findUnique({ where: { email } })
   if (exists) {
@@ -11,12 +11,13 @@ async function seed() {
     return
   }
 
-  const hash = await bcrypt.hash('ChangeThisPassword@123', 12)
+  const hash = await bcrypt.hash('Aaditya@2005', 12)
 
   await prisma.user.create({
     data: {
-      name: 'Super Admin',
+      name: 'Aaditya Goyal',
       email,
+      gender:'MALE',
       passwordHash: hash,
       role: Role.SUPER_ADMIN
     }

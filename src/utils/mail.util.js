@@ -12,7 +12,7 @@ const sendVerificationEmail = async (to, token) => {
   const link = `http://192.168.1.14:4000/auth/verify-email?token=${token}`
 
   await transporter.sendMail({
-    from: `"Hackathon" <${process.env.EMAIL_USER}>`,
+    from: "IntrusionX: Second Edition",
     to,
     subject: 'Verify your email',
     html: `

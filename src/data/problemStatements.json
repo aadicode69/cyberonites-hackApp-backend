@@ -1,0 +1,82 @@
+{
+  "rounds": {
+    "PRE_SCREENING": {
+      "release": true,
+      "lockDate": "2026-03-20T23:59:00Z",
+      "problems": [
+        {
+          "id": "PS-001",
+          "title": "AI-Based Plagiarism Detection",
+          "category": "AI / ML",
+          "description": "Build a system to detect plagiarism using ML models.",
+          "deliverables": [
+            "PPT"
+          ]
+        },
+        {
+          "id": "PS-002",
+          "title": "AI-Based Plagiarism Detection",
+          "category": "AI / ML",
+          "description": "Build a system to detect plagiarism using ML models.",
+          "deliverables": [
+            "PPT"
+          ]
+        },
+        {
+          "id": "PS-003",
+          "title": "AI-Based Plagiarism Detection",
+          "category": "Android / Mobile Security",
+          "description": "Build a system to detect plagiarism using ML models.",
+          "deliverables": [
+            "PPT"
+          ]
+        },
+        {
+          "id": "PS-004",
+          "title": "AI-Based Plagiarism Detection",
+          "category": "Web Applications",
+          "description": "Build a system to detect plagiarism using ML models.",
+          "deliverables": [
+            "PPT"
+          ]
+        },
+        {
+          "id": "PS-005",
+          "title": "AI-Based Plagiarism Detection",
+          "category": "Blockchain",
+          "description": "Build a system to detect plagiarism using ML models.",
+          "deliverables": [
+            "PPT"
+          ]
+        },
+        {
+          "id": "PS-006",
+          "title": "AI-Based Plagiarism Detection",
+          "category": "CyberSecurity",
+          "description": "Build a system to detect plagiarism using ML models.",
+          "deliverables": [
+            "PPT"
+          ]
+        },
+        {
+          "id": "PS-007",
+          "title": "AI-Based Plagiarism Detection",
+          "category": "Cloud Security",
+          "description": "Build a system to detect plagiarism using ML models.",
+          "deliverables": [
+            "PPT"
+          ]
+        },
+        {
+          "id": "PS-008",
+          "title": "AI-Based Plagiarism Detection",
+          "category": "Android / Mobile Security",
+          "description": "Build a system to detect plagiarism using ML models.",
+          "deliverables": [
+            "PPT"
+          ]
+        }
+      ]
+    }
+  }
+}

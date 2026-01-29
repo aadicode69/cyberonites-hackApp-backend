@@ -14,12 +14,25 @@ const { Role } = require("@prisma/client");
 const hashToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
 
+
 /* ================= REGISTER ================= */
 const registerService = async (data = {}) => {
-  const { name, email, password } = data;
+  const { name, email, password, gender } = data;
 
-  if (!name || !email || !password) {
-    return { ok: false, message: "Name, email and password are required", data: null };
+  if (!name || !email || !password || !gender) {
+    return {
+      ok: false,
+      message: "Name, email, password and gender are required",
+      data: null,
+    };
+  }
+
+  if (!["MALE", "FEMALE", "OTHER"].includes(gender)) {
+    return {
+      ok: false,
+      message: "Invalid gender value",
+      data: null,
+    };
   }
 
   if (!isValidEmail(email)) {
@@ -50,6 +63,7 @@ const registerService = async (data = {}) => {
     data: {
       name,
       email: email.toLowerCase(),
+      gender,
       passwordHash: hash,
       role: Role.PARTICIPANT,
       isEmailVerified: false,
@@ -83,7 +97,11 @@ const loginService = async (email, password) => {
     return { ok: false, message: "Email not verified", data: null };
   }
 
-  const payload = { userId: user.id, role: user.role };
+  const payload = {
+    id: user.id,
+    role: user.role,
+    name: user.name,
+  };
 
   const accessToken = jwt.sign(payload, jwtConfig.accessSecret, {
     expiresIn: jwtConfig.accessExpiry,
@@ -124,7 +142,11 @@ const refreshService = async (refreshToken) => {
   }
 
   const accessToken = jwt.sign(
-    { userId: token.user.id, role: token.user.role },
+    {
+      id: token.user.id,
+      role: token.user.role,
+      name: token.user.name,
+    },
     jwtConfig.accessSecret,
     { expiresIn: jwtConfig.accessExpiry }
   );
